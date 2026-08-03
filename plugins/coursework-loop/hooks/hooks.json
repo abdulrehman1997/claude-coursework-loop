@@ -1,0 +1,16 @@
+{
+  "description": "coursework-loop — keeps SESSION-STATE.md fresh in projects that use it",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/session-state.js\"",
+            "timeout": 5000
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+# Copy to .leakpatterns and replace with your own identifiers.
+# .leakpatterns is gitignored so your real strings never get committed.
+#
+# Format: one pattern per line, prefixed by tier ("A:" or "B:"). Patterns are
+# extended-regex fragments (grep -E), matched case-insensitively. Comments
+# start with '#' as the first character of the line; blank lines are ignored.
+
+# Tier A: never allowed in any file, no exceptions.
+A:youruniversity
+A:yourprogramcode
+A:@yourmailprovider\.
+A:10\.0\.0\.
+A:yourvpn
+A:yourgitserver
+A:yourdatabase
+A:/Users/[a-zA-Z]
+A:~/Desktop/
+A:\.local\b
+
+# Tier B: your name. Allowed only in attribution files (see TIERB_EXEMPT in
+# prepublish-check.sh).
+B:yourfirstname
+B:yourlastname

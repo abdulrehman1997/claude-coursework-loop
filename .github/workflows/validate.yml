@@ -1,0 +1,28 @@
+name: validate
+on: [push, pull_request]
+
+jobs:
+  leak-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the leak checker itself
+        run: bash scripts/test-prepublish-check.sh
+      # .leakpatterns (the author's real identifiers) is gitignored and never
+      # present in CI, so this only ever runs against .leakpatterns.example's
+      # generic placeholder patterns. This is a smoke test that the mechanism
+      # works, NOT the authoritative leak scan. The real, personalised scan
+      # only ever runs locally, with the real .leakpatterns file, before push.
+      - name: Scan the repo for leaks (generic patterns only - CI has no .leakpatterns)
+        run: bash scripts/prepublish-check.sh
+
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: marketplace.json is valid JSON
+        run: python3 -c "import json;json.load(open('.claude-plugin/marketplace.json'))"
+      - name: plugin.json is valid JSON
+        run: python3 -c "import json;json.load(open('plugins/coursework-loop/.claude-plugin/plugin.json'))"
+      - name: no bare cross-references
+        run: bash scripts/check-namespacing.sh

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "coursework-loop-marketplace",
+  "owner": {
+    "name": "Abdul Rehman",
+    "url": "https://github.com/abdulrehman1997"
+  },
+  "metadata": {
+    "description": "Rubric-driven coursework and presentation pipelines for Claude Code"
+  },
+  "plugins": [
+    {
+      "name": "coursework-loop",
+      "source": "./plugins/coursework-loop",
+      "description": "Draft, grade against your rubric, revise until every criterion is met, and export to DOCX or PPTX",
+      "category": "productivity",
+      "strict": true
+    }
+  ]
+}

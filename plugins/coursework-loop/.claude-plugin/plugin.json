@@ -1,0 +1,11 @@
+{
+  "name": "coursework-loop",
+  "description": "Draft, grade against your rubric, revise until every criterion is met, and export to DOCX or PPTX",
+  "author": {
+    "name": "Abdul Rehman"
+  },
+  "homepage": "https://github.com/abdulrehman1997/claude-coursework-loop",
+  "repository": "https://github.com/abdulrehman1997/claude-coursework-loop",
+  "license": "MIT",
+  "keywords": ["coursework", "essay", "rubric", "slides", "docx", "pptx", "academic"]
+}
