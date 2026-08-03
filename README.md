@@ -50,46 +50,46 @@ If you would rather not risk a real assignment on your first try, there is an in
 
 ## Proof
 
-This is illustrative output from the bundled sample assignment (an invented essay prompt on groupthink in distributed teams), not a grade any real submission received.
+This is real output from a full pipeline run against the bundled sample assignment (an
+invented essay prompt on groupthink in distributed teams), not a grade any real
+submission received.
 
-Excerpt from `scorecard.md`, iteration 1, 74/100:
-
-```
-## Thesis and Position: 11/15
-The thesis states a position but hedges in the second clause ("may, in some
-contexts, contribute to"). Commit to one side. A rubric asking you to "take a
-position" is graded on how clearly you took it.
-
-## Counterargument: 8/15
-No counterargument is stated. The essay only argues its own side. Add the
-strongest version of the opposing view and respond to it directly.
-
-## Evidence and Sources: 14/20
-Two of three sources are used well. The third (Cohen, 2019) is cited but
-never connected to a specific claim in the paragraph it sits in.
-```
-
-Excerpt from `scorecard.md`, iteration 2, 89/100:
+The part worth trusting is not the score. It is that the fact-verifier caught a citation
+that was quietly wrong. From `scorecard.md`, iteration 1:
 
 ```
-## Thesis and Position: 15/15
-Sharpened. The thesis now commits to a clear side and stays consistent
-through the conclusion.
-
-## Counterargument: 13/15
-Counterargument added and addressed. Minor: the response leans on assertion
-in the last sentence rather than tying back to the cited theory.
+**Parallel citation check (all 11 references):** 9 fully verified. 2 corrected before submission:
+- Ortiz de Guinea et al. (2012): DOI `10.1016/j.im.2012.05.002` resolved to a *different paper*. Corrected to `10.1016/j.im.2012.08.003`.
+- Yang et al.: reference gave *Nature Human Behaviour* 5, 1183–1195. Version of record is 6(1), 43–54, and the correct year is **2022**, not 2021.
 ```
 
-Final scorecard: all six criteria met, and "12 of 12 citations verified" from the fact-checking pass.
+That is a DOI that looked fine in the reference list and resolved to someone else's
+paper when actually followed. The pipeline caught it before the citation propagated into
+six more rounds of revision.
 
-Before the editing pass:
+It kept catching problems on the way to a clean draft. Three citations were rejected
+during drafting rather than used, including a "27% higher innovation output" figure
+that could not be traced to any real article. On the final full sweep, from
+`scorecard.md`:
 
-> Distributed teams might be less likely to fall into groupthink because people aren't literally in the same room, which could reduce some of the social pressure that normally happens.
+```
+No fabricated sources at any point in the run. Three citations were rejected during drafting rather than used: a "27% higher innovation output" figure that could not be traced to a real article, a Bodrick et al. (2025) item with irreconcilable DOIs, and Choudhury et al. (2021) as a proposed substitute for the Automattic claim it did not support.
+```
 
-After the editing pass:
+The score climbed alongside that scrutiny, six grading rounds run fresh each time:
+85, 93, 96, 96, 99, then 100 out of 100. The final round's verdict, quoted directly from
+`scorecard.md`:
 
-> Distributed teams are not immune to groupthink. They trade the social pressure of a shared room for the social pressure of a shared thread, and the second kind is harder to see because no one has to hold eye contact to go along with it.
+```
+Grader's verdict: "There are no deductions, and I am not going to invent one."
+```
+
+Final citation check: 16 of 16 verified against primary sources. Final format check,
+also quoted directly:
+
+```
+**Final format check:** 1,494 body words excluding title block and references (requirement 1,200-1,500). Zero em dashes. No AI mentions. Times New Roman 12, double-spaced, flush left per APA 7, with hanging indents on all 16 reference entries.
+```
 
 ## Academic integrity
 

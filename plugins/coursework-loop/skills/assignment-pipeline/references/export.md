@@ -6,15 +6,24 @@ Markdown path to the user, explain that only the file conversion failed, and off
 `coursework-loop:coursework-loop-doctor`. Never let an export failure end a run with
 nothing to show.
 
-## One-time per project: build `reference.docx` (TNR 12, double-spaced, justified)
+## One-time per project: build `reference.docx` (TNR 12, double-spaced, alignment per citation style)
+
+Alignment must follow the citation style recorded by `coursework-loop:coursework-loop-setup`,
+not a hardcoded default. APA 7, MLA 9, and Chicago are flush left; IEEE is justified.
+**Justifying an APA or MLA paper is a formatting error.** Do not "fix" the line below
+back to `JUSTIFY` for those styles even though justified body text looks tidier on the page.
 
 ```bash
-pandoc -o /tmp/ref-default.docx --print-default-data-file reference.docx > /tmp/ref-default.docx
+pandoc --print-default-data-file reference.docx > /tmp/ref-default.docx
 python3 - <<'EOF'
 from docx import Document
 from docx.shared import Pt
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
 doc = Document('/tmp/ref-default.docx')
+
+CITATION_STYLE = 'APA'  # set from coursework-loop-setup's recorded style: APA | MLA | Chicago | IEEE
+alignment = WD_ALIGN_PARAGRAPH.JUSTIFY if CITATION_STYLE == 'IEEE' else WD_ALIGN_PARAGRAPH.LEFT
+
 for name in ('Normal', 'Body Text', 'First Paragraph'):
     try:
         st = doc.styles[name]
@@ -24,7 +33,7 @@ for name in ('Normal', 'Body Text', 'First Paragraph'):
     st.font.size = Pt(12)
     pf = st.paragraph_format
     pf.line_spacing_rule = WD_LINE_SPACING.DOUBLE
-    pf.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    pf.alignment = alignment
 doc.save('reference.docx')
 EOF
 ```
@@ -39,11 +48,45 @@ pandoc draft.md -o final.docx --reference-doc=reference.docx
 
 Citation styles: add `--citeproc --csl <style>.csl --bibliography refs.bib` when the course requires a formal style.
 
+## Hanging indents on reference entries (do not skip for APA, MLA, or Chicago)
+
+pandoc cannot express hanging indents through `--reference-doc` styles alone, so every
+reference entry comes out of the step above flush left with no indent. That is wrong
+for APA, MLA, and Chicago, all three of which require a hanging indent (first line flush,
+subsequent lines indented 0.5") on every reference-list entry. IEEE does not use hanging
+indents. Run this post-processing step on `final.docx` immediately after the pandoc export
+above, before the verify step:
+
+```python
+from docx import Document
+from docx.shared import Inches
+
+doc = Document('final.docx')
+
+def in_references_section(paragraph, state={'in_refs': False}):
+    text = paragraph.text.strip()
+    if text.lower() in ('references', 'works cited', 'bibliography'):
+        state['in_refs'] = True
+        return False  # the heading itself is not an entry
+    if paragraph.style.name.lower().startswith('heading') and state['in_refs']:
+        state['in_refs'] = False  # a later heading (e.g. Appendix) ends the section
+        return False
+    return state['in_refs']
+
+for p in doc.paragraphs:
+    if in_references_section(p):
+        p.paragraph_format.left_indent = Inches(0.5)
+        p.paragraph_format.first_line_indent = Inches(-0.5)
+
+doc.save('final.docx')
+```
+
 ## Verify after export (do not skip)
 
 1. Open check: `python3 -c "from docx import Document; d=Document('final.docx'); print(len(d.paragraphs),'paras OK')"`
-2. Style check: first body paragraph font/size/spacing/justification match TNR 12 double justified.
-3. `grep` the markdown source one final time for em dashes (`—`) and AI mentions before export — pandoc faithfully carries mistakes through.
+2. Style check: first body paragraph font/size/spacing/alignment match TNR 12 double-spaced, flush left for APA/MLA/Chicago or justified for IEEE.
+3. Reference-entry check: reference-list entries show a hanging indent (first line flush, wrapped lines indented 0.5").
+4. `grep` the markdown source one final time for em dashes (`—`) and AI mentions before export — pandoc faithfully carries mistakes through.
 
 ## PDF (only when explicitly required alongside DOCX)
 

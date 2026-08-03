@@ -39,11 +39,26 @@ Fan out `coursework-loop:researcher` agents (parallel, one per sub-question) for
 
 Write `draft.md` against the rubric checklist, citing as you go. Check word count with a single `wc -w` per revision — never thrash counts mid-writing.
 
+Draft to roughly 95% of the word cap, not above it. Overshooting and trimming back
+burns revision rounds on mechanics instead of argument, and every trimming pass risks
+cutting evidence the rubric is scoring. If the cap is 1,500 words, aim for 1,425.
+
 ## 5. Grade loop (to full marks)
 
 1. Send `draft.md` + `rubric.md` to the `coursework-loop:rubric-grader` agent.
 2. Apply its fix list (highest-impact first).
-3. Repeat until it scores 100% — the grader never awards full marks alongside identified weaknesses, so 100% means genuinely done. If stuck below 100% after 3 rounds on the same criterion, surface the tension to the user instead of looping.
+3. Repeat until it scores 100% — the grader never awards full marks alongside identified weaknesses, so 100% means genuinely done.
+
+Ask the grader to label each deduction **fixable** or **inherent**:
+
+- **Fixable** — the draft can address it. Fix it and re-grade.
+- **Inherent** — the deduction follows from the assignment's own constraints (a source
+  that does not exist, a case study the prompt rules out, a word cap that will not fit
+  the required scope). Do not iterate on it. Report it to the user with the reason and
+  move on.
+
+This replaces waiting three rounds to notice a criterion is stuck. A grader that can
+say "this one is not fixable" on round one saves two rounds of churn.
 
 ## Scorecard
 
@@ -74,6 +89,10 @@ iterations; append.
 
 Run `coursework-loop:fact-verifier` on every citation and factual claim. This step is not
 optional and is never skipped for time. Fix anything REFUTED or UNVERIFIED before styling.
+
+Run `coursework-loop:fact-verifier` in parallel with the first grading round rather than
+after it. In testing this caught a DOI that resolved to an entirely different paper
+before the citation propagated into later revisions.
 
 Report the result in the final output and in `scorecard.md`, for example
 "12 of 12 citations verified against primary sources". Fabricated citations are the
