@@ -63,7 +63,12 @@ class SlopLint(unittest.TestCase):
                      "Artificial intelligence governance is an open question.",
                      "Notes written by a language model may carry that model's style.",
                      "AI-generated images raise copyright questions.", "ChatGPT was used to label the survey answers.",
-                     "Claude helped the study group.", "Many students relied on ChatGPT for answers in 2024."):
+                     "Claude helped the study group.", "Many students relied on ChatGPT for answers in 2024.",
+                     "The report was produced by OpenAI researchers in 2023.",
+                     "Our summary was produced using GPT-4 benchmark results from the paper.",
+                     "This section was created with Claude Shannon's entropy formula in mind.",
+                     "Claude helped revise the model.",
+                     "Acknowledgements: I thank my advisor for comments on AI policy."):
             code, out, _ = run(self.write("a.md", text + "\n"))
             self.assertEqual(code, 0, text)
             self.assertTrue(out["ok"], text)
