@@ -149,7 +149,7 @@ def core_props(z: zipfile.ZipFile) -> dict:
     out = {}
     if "docProps/core.xml" in z.namelist():
         for e in ET.fromstring(z.read("docProps/core.xml")):
-            out[e.tag.split("}")[1]] = (e.text or "").strip()
+            out[e.tag.rsplit("}", 1)[-1]] = (e.text or "").strip()
     return out
 
 
@@ -157,7 +157,7 @@ def app_props(z: zipfile.ZipFile) -> dict:
     out = {}
     if "docProps/app.xml" in z.namelist():
         for e in ET.fromstring(z.read("docProps/app.xml")):
-            out[e.tag.split("}")[1]] = (e.text or "").strip()
+            out[e.tag.rsplit("}", 1)[-1]] = (e.text or "").strip()
     return out
 
 
