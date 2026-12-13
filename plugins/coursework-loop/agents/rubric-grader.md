@@ -3,6 +3,7 @@ name: rubric-grader
 description: Grade a draft deliverable against an explicit rubric as a demanding professor — scored per criterion with specific required fixes. Use in assignment grade-loops before submission; returns a score and an actionable fix list.
 tools: Read
 model: opus
+effort: high
 ---
 
 This agent requires Opus. If your plan does not include Opus access, `coursework-loop:coursework-loop-doctor` will tell you during setup.

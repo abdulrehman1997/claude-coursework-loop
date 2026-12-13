@@ -101,7 +101,7 @@ exists to prevent.
 
 ## 7. Style pass
 
-Run the `coursework-loop:doc-stylist` agent on the final draft: de-slop, no em dashes, no AI mentions, academic voice, word-count confirmation.
+Run the `coursework-loop:doc-stylist` agent on the final draft: de-slop, academic voice, word-count confirmation. Then run `python3 "${CLAUDE_SKILL_DIR}/../stop-slop/scripts/slop_lint.py" draft.md` and fix every error until it exits 0 (no em dashes, no AI disclosure; an AI topic is fine).
 
 **Before attempting any export, save the finished document as Markdown in the project
 directory and tell the user its path.** Export is the last step and may fail on a machine
@@ -117,4 +117,8 @@ failed and the writing is intact, and offer to run
 `coursework-loop:coursework-loop-setup`. APA and MLA are flush-left; do not justify body
 text unless the user's instructor explicitly requires it. Exact recipes (including generating the reference.docx once per project) in `references/export.md`.
 - **Slides**: hand off to the `coursework-loop:deck-pipeline` skill (its GATE is already satisfied by intake answers — pass them along).
-- Deliver editable files. Verify the export opens and styles held before declaring done.
+- Deliver editable files. Before declaring done, run the format check on the DOCX, with NAME from the `Author:` line `coursework-loop:coursework-loop-setup` recorded:
+
+      python3 "${CLAUDE_SKILL_DIR}/scripts/apa_check.py" final.docx --author "NAME"
+
+  It checks font, size, spacing, alignment, reference hanging indents, author properties, em dashes and tool traces in the file properties, and lists fixes. Fix and re-export until it exits 0. It encodes APA, MLA and Chicago defaults: for IEEE, ignore the alignment and hanging-indent lines.
