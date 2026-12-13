@@ -1,6 +1,6 @@
 {
   "name": "coursework-loop",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Draft, grade against your rubric, revise until every criterion is met, and export to DOCX or PPTX",
   "author": {
     "name": "Abdul Rehman"
