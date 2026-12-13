@@ -50,9 +50,11 @@ Run on the final file (md, txt or docx) before delivering:
 
     python3 "${CLAUDE_SKILL_DIR}/scripts/slop_lint.py" FILE
 
-It prints JSON with line (or docx paragraph) numbers. Exit 2 means an em dash or an AI mention: fix every
-one and rerun until it exits 0. Warnings are banned phrases from [references/phrases.md](references/phrases.md):
-fix them too unless the quote is deliberate. Pass `--allow-ai` only when the user asked to keep an AI disclosure.
+It prints JSON with line (or docx paragraph) numbers. Exit 2 means an em dash or an AI disclosure (text saying
+AI wrote, edited or helped with this document): fix every one and rerun until it exits 0. AI as the paper's topic
+(LLMs, GPT-4, "language model" in a study of them) is reported as `info` and never fails the check, so do not
+remove it. Warnings are banned phrases from [references/phrases.md](references/phrases.md): fix them too unless
+the quote is deliberate. Pass `--allow-ai` only when the user asked to keep an AI disclosure.
 
 ## Scoring
 

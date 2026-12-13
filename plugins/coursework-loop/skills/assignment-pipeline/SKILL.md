@@ -101,7 +101,7 @@ exists to prevent.
 
 ## 7. Style pass
 
-Run the `coursework-loop:doc-stylist` agent on the final draft: de-slop, academic voice, word-count confirmation. Then run `python3 "${CLAUDE_SKILL_DIR}/../stop-slop/scripts/slop_lint.py" draft.md` and fix every error until it exits 0 (no em dashes, no AI mentions).
+Run the `coursework-loop:doc-stylist` agent on the final draft: de-slop, academic voice, word-count confirmation. Then run `python3 "${CLAUDE_SKILL_DIR}/../stop-slop/scripts/slop_lint.py" draft.md` and fix every error until it exits 0 (no em dashes, no AI disclosure; an AI topic is fine).
 
 **Before attempting any export, save the finished document as Markdown in the project
 directory and tell the user its path.** Export is the last step and may fail on a machine

@@ -17,8 +17,12 @@ from xml.etree import ElementTree as ET
 WNS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 W = f"{{{WNS}}}"
 FONT = "Times New Roman"
+# Tools leave traces in these fields, so topic words (AI, LLM, generated) count there.
+TRACE_FIELDS = {"description", "keywords", "subject", "category", "contentStatus", "Application", "AppVersion", "Company", "Manager"}
 TOOL_TRACE = re.compile(r"python-docx|python-pptx|pandoc|libreoffice|openoffice|docx4j|aspose|openpyxl|claude|anthropic"
                         r"|chatgpt|openai|\bgpt\b|\bAI\b|generated|\bllm\b", re.I)
+# Title, author and other fields can legitimately name AI as a topic or a person: software names only.
+TOOL_NAME = re.compile(r"python-docx|python-pptx|pandoc|libreoffice|openoffice|docx4j|aspose|openpyxl", re.I)
 REF_HEADINGS = {"references", "works cited", "bibliography"}
 
 
@@ -168,7 +172,7 @@ def check(path: str, author: Optional[str]) -> dict:
     text = "\n".join("".join(t.text or "" for t in p.iter(W + "t")) for p, _ in paragraphs(doc))
     creator, last = core.get("creator", ""), core.get("lastModifiedBy", "")
     traces = {f"{src}.{k}": v for src, props in (("core", core), ("app", app))
-              for k, v in props.items() if TOOL_TRACE.search(v)}
+              for k, v in props.items() if (TOOL_TRACE if k in TRACE_FIELDS else TOOL_NAME).search(v)}
 
     def paras(key: str) -> str:
         return "paragraphs " + ", ".join(map(str, bad[key][:10])) + (" ..." if len(bad[key]) > 10 else "")
@@ -185,13 +189,13 @@ def check(path: str, author: Optional[str]) -> dict:
         ("references-hanging-indent", not bad["references-hanging-indent"],
          paras("references-hanging-indent") if bad["references-hanging-indent"] else "ok or no reference list",
          "Give every reference entry a 0.5 inch hanging indent (left 720, hanging 720); recipe in references/export.md."),
-        ("author", bool(creator) and creator == last and (author is None or creator == author) and not TOOL_TRACE.search(creator + last),
+        ("author", bool(creator) and creator == last and (author is None or creator == author) and not TOOL_NAME.search(creator + last),
          f"creator={creator!r} lastModifiedBy={last!r}",
          f"Set core properties author and last-modified-by to {author or 'the document owner'}."),
         ("em-dash", "\u2014" not in text and not any("\u2014" in v for v in {**core, **app}.values()), "none" if "\u2014" not in text else "found in body",
          "Rewrite each sentence with an em dash using a comma, colon or period."),
         ("tool-traces", not traces, ", ".join(sorted(traces)) if traces else "none",
-         "Clear description, keywords and comments in core properties and set Application to the real editor name; see the office-props rule."),
+         "Clear the flagged description, keywords or subject fields and set Application to the real editor name. Topic words in the title are fine."),
     ]
     out = [{"name": n, "ok": ok, "detail": d, **({} if ok else {"fix": f})} for n, ok, d, f in checks]
     return {"file": path, "ok": all(c["ok"] for c in out), "checks": out,

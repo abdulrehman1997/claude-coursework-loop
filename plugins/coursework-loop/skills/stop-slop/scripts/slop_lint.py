@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Lint prose for em dashes, AI mentions and the banned phrases in references/phrases.md.
+"""Lint prose for em dashes, AI disclosure and the banned phrases in references/phrases.md.
 
 Usage: slop_lint.py <file.md|.txt|.docx> [--allow-ai]
-Prints JSON. Exit 0 clean or warnings only, 2 on any em dash or AI mention, 1 on bad input.
+Prints JSON. Exit 0 clean, warnings or info only; 2 on any em dash or AI disclosure; 1 on bad input.
+AI as a topic (a paper about LLMs) is only "info". Only text that says AI wrote, edited or helped
+with this document is an error ("ai-disclosure"). --allow-ai keeps a disclosure the owner asked for.
 """
 import json
 import re
@@ -13,9 +15,21 @@ from xml.etree import ElementTree as ET
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
-AI_MENTION = re.compile(  # case-sensitive names, so "ai" inside words and "claude" as a given name stay clean
+AI_NAME = (r"(?:AI|A\.I\.|LLMs?|GPT-?\d\S*|ChatGPT|Claude|Copilot|Gemini|Anthropic|OpenAI"
+           r"|(?i:an? (?:\w+ )?(?:chatbot|language model)|artificial intelligence|language models?))")
+AI_TOPIC = re.compile(  # case-sensitive names, so "ai" inside words and "claude" as a given name stay clean
     r"\bAI\b|\bA\.I\.|\bLLMs?\b|\bGPT-?\d|\bChatGPT\b|\bClaude\b|\bAnthropic\b|\bOpenAI\b"
     r"|(?i:artificial intelligence|language model)"
+)
+_WRITE = r"(?i:written|drafted|composed|authored|edited|proofread|rewritten|polished|revised|ghostwritten|co-written)"
+_WROTE = r"(?i:wrote|drafted|authored|composed|ghostwrote)"
+AI_DISCLOSURE = re.compile(  # says AI wrote or helped with THIS text, not that the text is about AI
+    rf"(?:^|[.!?,;:(]\s*|\b(?i:was|were|is|are|be|been|being|partly|partially|largely|entirely|mostly|also|then|and)\s+){_WRITE}\s+(?:\w+\s+){{0,3}}?(?:with|by|using|via)\s+(?:the\s+(?:help|assistance|aid)\s+of\s+|(?:\w+\s+){{0,2}}?){AI_NAME}"
+    rf"|\b(?:with|using)\s+(?:the\s+)?(?:help|assistance|aid)\s+(?:of|from)\s+{AI_NAME}"
+    rf"|(?:^|(?<=[.!?]\s))(?i:generated)\s+(?:by|with|using)\s+(?:\w+\s+){{0,2}}?{AI_NAME}"
+    rf"|{AI_NAME}\s+(?:\w+\s+){{0,3}}?{_WROTE}\s+(?:this|it|the\s+(?:paper|essay|text|draft|document|report|section|assignment|answer))\b"
+    rf"|\b(?:I|we)\s+(?:asked|used|prompted|consulted)\s+{AI_NAME}\s+(?:to\s+(?:write|draft|edit|rewrite|proofread|polish)|for\s+(?:help|feedback|edits|a draft))"
+    rf"|\b(?i:as an?)\s+(?:AI|(?i:language model))\b|\bI(?:'m| am) an?\s+(?:AI|(?i:language model))\b"
 )
 
 PHRASES = [
@@ -64,8 +78,10 @@ def lint_text(text: str, allow_ai: bool) -> list:
     for m in re.finditer("\u2014", text):
         hits.append(("em-dash", "error", m.group()))
     if not allow_ai:
-        for m in AI_MENTION.finditer(text):
-            hits.append(("ai-mention", "error", m.group()))
+        for m in AI_DISCLOSURE.finditer(text):
+            hits.append(("ai-disclosure", "error", m.group()))
+        if not AI_DISCLOSURE.search(text):
+            hits.extend(("ai-topic", "info", m.group()) for m in AI_TOPIC.finditer(text))
     for m in PHRASE_RE.finditer(text.replace("’", "'")):
         hits.append(("banned-phrase", "warn", m.group()))
     return hits
@@ -93,9 +109,10 @@ def main(argv: list) -> int:
     for n, text in enumerate(units, 1):
         for rule, severity, match in lint_text(text, allow_ai):
             findings.append({key: n, "rule": rule, "severity": severity, "match": match, "text": text.strip()[:160]})
-    errors = sum(f["severity"] == "error" for f in findings)
-    print(json.dumps({"file": path, "ok": errors == 0, "errors": errors,
-                      "warnings": len(findings) - errors, "findings": findings}, indent=2))
+    count = lambda sev: sum(f["severity"] == sev for f in findings)
+    errors = count("error")
+    print(json.dumps({"file": path, "ok": errors == 0, "errors": errors, "warnings": count("warn"),
+                      "info": count("info"), "findings": findings}, indent=2))
     return 2 if errors else 0
 
 

@@ -89,7 +89,9 @@ python3 "${CLAUDE_SKILL_DIR}/../stop-slop/scripts/slop_lint.py" final.docx
 ```
 
 Both exit 0 or the export is not done. The first covers open check, font, size, spacing, alignment,
-hanging indents, author and tool traces; the second covers em dashes and AI mentions in the text.
+hanging indents, author and tool traces; the second covers em dashes and AI disclosure in the text (an AI topic is only `info`).
+A paper about AI keeps its AI words in the title and body; the property check only flags tool names
+in the title and tool or AI words in description, keywords, subject and the app fields.
 Run `slop_lint.py draft.md` before export too: pandoc faithfully carries mistakes through.
 
 ## PDF (only when explicitly required alongside DOCX)
