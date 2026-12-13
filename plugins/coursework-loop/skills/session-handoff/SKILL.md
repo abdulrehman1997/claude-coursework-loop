@@ -14,7 +14,8 @@ A Stop hook shipped with this plugin enforces freshness: in any project that has
 1. Gather honestly: conversation, `git status`/`git diff`, test/build results actually observed.
 2. Write `SESSION-STATE.md` at the project root using `TEMPLATE.md` in this skill directory. Every section filled; write "None" rather than omitting. The **What did NOT work** section is the most valuable — record exact failure reasons so no future session retries them.
 3. Claims of "works" require evidence (test output, HTTP status, screenshot); otherwise list under Not tried yet.
-4. Show the user a 3–5 line summary (not the whole file) and ask if anything needs correcting.
+4. Run `python3 "${CLAUDE_SKILL_DIR}/scripts/state_lint.py" SESSION-STATE.md`. It enforces the 100-line cap and the required headings; on exit 2, fix what it lists (cut the oldest detail first) and rerun until it exits 0.
+5. Show the user a 3–5 line summary (not the whole file) and ask if anything needs correcting.
 
 ## Resuming ("where were we", "resume", "continue")
 

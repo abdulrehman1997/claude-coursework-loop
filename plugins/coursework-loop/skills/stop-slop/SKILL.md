@@ -40,10 +40,19 @@ Before delivering prose:
 - Any "not X, it's Y" contrasts? State Y directly.
 - Three consecutive sentences match length? Break one.
 - Paragraph ends with punchy one-liner? Vary it.
-- Em-dash anywhere? Remove it.
 - Vague declarative ("The implications are significant")? Name the specific implication.
 - Narrator-from-a-distance ("Nobody designed this")? Put the reader in the scene.
 - Meta-joiners ("The rest of this essay...")? Delete. Let the essay move.
+
+## Mechanical check
+
+Run on the final file (md, txt or docx) before delivering:
+
+    python3 "${CLAUDE_SKILL_DIR}/scripts/slop_lint.py" FILE
+
+It prints JSON with line (or docx paragraph) numbers. Exit 2 means an em dash or an AI mention: fix every
+one and rerun until it exits 0. Warnings are banned phrases from [references/phrases.md](references/phrases.md):
+fix them too unless the quote is deliberate. Pass `--allow-ai` only when the user asked to keep an AI disclosure.
 
 ## Scoring
 

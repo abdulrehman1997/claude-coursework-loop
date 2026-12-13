@@ -83,10 +83,14 @@ doc.save('final.docx')
 
 ## Verify after export (do not skip)
 
-1. Open check: `python3 -c "from docx import Document; d=Document('final.docx'); print(len(d.paragraphs),'paras OK')"`
-2. Style check: first body paragraph font/size/spacing/alignment match TNR 12 double-spaced, flush left for APA/MLA/Chicago or justified for IEEE.
-3. Reference-entry check: reference-list entries show a hanging indent (first line flush, wrapped lines indented 0.5").
-4. `grep` the markdown source one final time for em dashes (`—`) and AI mentions before export — pandoc faithfully carries mistakes through.
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/apa_check.py" final.docx --author "NAME"
+python3 "${CLAUDE_SKILL_DIR}/../stop-slop/scripts/slop_lint.py" final.docx
+```
+
+Both exit 0 or the export is not done. The first covers open check, font, size, spacing, alignment,
+hanging indents, author and tool traces; the second covers em dashes and AI mentions in the text.
+Run `slop_lint.py draft.md` before export too: pandoc faithfully carries mistakes through.
 
 ## PDF (only when explicitly required alongside DOCX)
 
